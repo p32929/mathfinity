@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mathfinity/others/constants.dart';
+import 'package:mathfinity/others/sound_stub.dart'
+    if (dart.library.js_interop) 'package:mathfinity/others/sound_web.dart';
 import 'package:mathfinity/others/states.dart';
 import 'package:mathfinity/others/utils.dart';
 import 'package:one_context/one_context.dart';
@@ -90,6 +93,16 @@ class HomeRoute extends StatelessWidget {
             ),
           ),
           centerTitle: true,
+          // Sounds exist only in the web version so far.
+          leading: kIsWeb
+              ? IconButton(
+                  onPressed: _toggleMute,
+                  tooltip: states.state.isMuted ? "Turn sound on" : "Turn sound off",
+                  icon: Icon(
+                    states.state.isMuted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                  ),
+                )
+              : null,
           actions: [
             IconButton(
               onPressed: states.state.isGameRunning ? null : _showThemeSettings,
@@ -364,6 +377,15 @@ class HomeRoute extends StatelessWidget {
     );
   }
 
+  void _toggleMute() {
+    states.state.setMuted(!states.state.isMuted);
+    Utils.saveSettings();
+  }
+
+  void _playSound(String name) {
+    if (!states.state.isMuted) playSound(name);
+  }
+
   // Game Logic
   void _onNumberTap(int index) async {
     if (states.state.isGameRunning && !states.state.isChangingEquation) {
@@ -375,6 +397,8 @@ class HomeRoute extends StatelessWidget {
       int userAnswer = states.state.results[index];
       int correctAnswer = states.state.results[states.state.correctAnsIndex];
       states.state.recordQuestionResult(equation, isCorrect, userAnswer, correctAnswer);
+
+      _playSound(isCorrect ? "correct" : "wrong");
 
       if (isCorrect) {
         states.state.setTotalTrue(states.state.totalTrue + 1);
@@ -471,9 +495,7 @@ class HomeRoute extends StatelessWidget {
     int totalOptions = states.state.gridRows * states.state.gridColumns;
     List<int> results = Utils.generateNumbersCloseTo(answer, count: totalOptions);
 
-    int correctIndex = Utils.getRandomNumber(0, totalOptions - 1);
-    results[correctIndex] = answer;
-    states.state.setCorrectAnsIndex(correctIndex);
+    states.state.setCorrectAnsIndex(results.indexOf(answer));
     states.state.setResults(results);
     states.state.recordUsedQuestion(questionKey, answer);
     states.state.startQuestionTimer();
@@ -503,6 +525,8 @@ class HomeRoute extends StatelessWidget {
   }
 
   void _startGame() {
+    // Browsers allow sound only after a tap, so sound is switched on here.
+    playSound("start");
     states.state.setGameRunning(true);
     states.state.setShouldAnimateStartButton(false); // Stop animation when game starts
     states.state.setCurrentTimer(states.state.maxTimer);
@@ -527,6 +551,7 @@ class HomeRoute extends StatelessWidget {
   void _stopGame() {
     states.state.setGameRunning(false);
     gameTimer?.cancel();
+    _playSound("end");
     _showGameResults();
   }
 

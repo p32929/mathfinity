@@ -17,6 +17,7 @@
     <base href="$FLUTTER_BASE_HREF" />
 
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta content="IE=Edge" http-equiv="X-UA-Compatible" />
     <meta name="description" content="MathFinity: a fast arithmetic game. Solve as many sums as you can before the timer runs out." />
 
@@ -41,6 +42,37 @@
       <div class="spinner2"></div>
     </div>
 
+    <!-- Game sounds, made from plain tones. Called from lib/others/sound_web.dart -->
+    <script>
+      // Each note: [wave, pitch in Hz, start in seconds, length in seconds]
+      const soundNotes = {
+        start: [], // silent: only switches sound on, during the tap
+        correct: [["sine", 660, 0, 0.1], ["sine", 990, 0.08, 0.16]],
+        wrong: [["triangle", 220, 0, 0.14], ["triangle", 165, 0.12, 0.22]],
+        end: [["sine", 523, 0, 0.18], ["sine", 659, 0.15, 0.18], ["sine", 784, 0.3, 0.45]],
+      };
+      let audio;
+      function mathfinitySound(name) {
+        try {
+          audio ??= new AudioContext();
+          audio.resume();
+          for (const [wave, pitch, start, length] of soundNotes[name]) {
+            const tone = new OscillatorNode(audio, { type: wave, frequency: pitch });
+            const volume = new GainNode(audio, { gain: 0 });
+            const at = audio.currentTime + start;
+            // Fade in and out, so the notes do not click.
+            volume.gain.setValueAtTime(0, at);
+            volume.gain.linearRampToValueAtTime(0.2, at + 0.01);
+            volume.gain.linearRampToValueAtTime(0, at + length);
+            tone.connect(volume).connect(audio.destination);
+            tone.start(at);
+            tone.stop(at + length);
+          }
+        } catch (e) {
+          console.warn("No sound:", e); // the game goes on without it
+        }
+      }
+    </script>
     <script src="flutter_bootstrap.js" async></script>
   </body>
 </html>

@@ -8,4 +8,5 @@ class Constants {
   static const String NUM_OF_COLS_SP = "NUM_OF_COLS_SP";
   static const String THEME_MODE_SP = "THEME_MODE_SP";
   static const String SEED_COLOR_SP = "SEED_COLOR_SP";
+  static const String MUTED_SP = "MUTED_SP";
 }

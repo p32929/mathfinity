@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+
+- Web version: short sounds for a right answer, a wrong answer and the end of a round, with a mute button.
+
+### Fixed
+
+- The right answer is no longer always the smallest number on the board: wrong answers now lie on both sides of it.
+
 ### Changed
 
 - Docs: README rewritten in plain English, with links to the web version and the downloads, a new share and support footer and a "You might also like" row of other apps.

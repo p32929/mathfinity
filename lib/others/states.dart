@@ -57,6 +57,8 @@ class States {
   ThemeMode themeMode = ThemeMode.system;
   Color seedColor = Colors.teal;
 
+  bool isMuted = false;
+
   setMinNumber(int num) {
     minNumber = num;
     states.notify();
@@ -189,6 +191,11 @@ class States {
 
   setSeedColor(Color color) {
     seedColor = color;
+    states.notify();
+  }
+
+  setMuted(bool b) {
+    isMuted = b;
     states.notify();
   }
 
